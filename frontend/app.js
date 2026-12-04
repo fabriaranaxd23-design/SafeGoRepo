@@ -50,12 +50,6 @@ function switchAuthTab(tab) {
     document.getElementById("formRegister").classList.toggle("hidden", isLogin);
 }
 
-function fillDemo(email, pass) {
-    switchAuthTab("login");
-    document.getElementById("email").value = email;
-    document.getElementById("password").value = pass;
-}
-
 async function login() {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
@@ -105,7 +99,9 @@ async function registrar() {
             msg.textContent = data.error || "No se pudo registrar";
             return;
         }
-        fillDemo(email, password);
+        switchAuthTab("login");
+     document.getElementById("email").value = email;
+     document.getElementById("password").value = "";
         showToast("Cuenta creada. Ya puedes iniciar sesión.");
     } catch {
         msg.textContent = "Error de conexión con el servidor";

@@ -33,24 +33,17 @@
             </div>
 
             <!-- Form Login -->
+           <!-- Form Login -->
             <div id="formLogin">
                 <div class="field">
                     <label for="email">Correo electrónico</label>
-                    <input type="email" id="email" placeholder="nombre@correo.com" value="pasajero@safego.com">
+                    <input type="email" id="email" placeholder="nombre@correo.com" autocomplete="off">
                 </div>
                 <div class="field">
                     <label for="password">Contraseña</label>
-                    <input type="password" id="password" placeholder="••••••••" value="123456">
+                    <input type="password" id="password" placeholder="••••••••" autocomplete="off">
                 </div>
                 <button class="btn-primary" id="btnLogin" onclick="login()">Continuar</button>
-
-                <div class="quick-access">
-                    <span>Acceso rápido</span>
-                    <div class="chip-row">
-                        <button class="chip" onclick="fillDemo('pasajero@safego.com', '123456')">Pasajero</button>
-                        <button class="chip" onclick="fillDemo('admin@safego.com', 'admin123')">Central Admin</button>
-                    </div>
-                </div>
             </div>
 
             <!-- Form Register -->
