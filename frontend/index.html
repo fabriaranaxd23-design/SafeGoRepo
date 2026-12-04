@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeGo - App Móvil de Seguridad</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="phone">
+    <header>
+        <h1>🛡️ SafeGo</h1>
+        <p id="subtitulo">Monitoreo seguro en tiempo real</p>
+    </header>
+
+    <!-- PANTALLA LOGIN -->
+    <div id="loginView" class="content">
+        <div class="card">
+            <h3>Iniciar Sesión</h3>
+            <input type="email" id="email" placeholder="Correo electrónico" value="pasajero@safego.com">
+            <input type="password" id="password" placeholder="Contraseña" value="123456">
+            <button class="btn-purple" onclick="login()">Ingresar</button>
+            <div id="loginMsg" class="msg"></div>
+            <div class="hint">
+                <b>Pasajero:</b> pasajero@safego.com / 123456<br>
+                <b>Admin Central:</b> admin@safego.com / admin123
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA PASAJERO -->
+    <div id="pasajeroView" class="content hidden">
+        <div class="card center">
+            <span class="badge" id="userBadge"></span>
+            <p class="subtitle">¿Desvío de ruta o peligro?</p>
+            <button class="btn-sos" onclick="activarSOS()">🚨 ACTIVAR ALERTA SOS</button>
+            <div id="sosMsg" class="msg"></div>
+        </div>
+
+        <div class="card">
+            <h3>🚕 Iniciar Viaje Monitoreado</h3>
+            <input id="origen" placeholder="Origen" value="UTP Nuevo Chimbote">
+            <input id="destino" placeholder="Destino" value="Plaza Mayor">
+            <input id="placa" placeholder="Placa del taxi" value="F4B-789">
+            <button class="btn-purple" onclick="iniciarViaje()">Iniciar Viaje</button>
+        </div>
+
+        <div class="card">
+            <h3>👨‍👩‍👦 Contactos de Emergencia</h3>
+            <div id="listaContactos"></div>
+            <input id="contactoNombre" placeholder="Nombre del contacto">
+            <input id="contactoTelefono" placeholder="Teléfono">
+            <button class="btn-purple" onclick="agregarContacto()">Vincular Contacto</button>
+        </div>
+
+        <div class="card">
+            <h3>📍 Mis Viajes Recientes</h3>
+            <div id="listaViajes"></div>
+        </div>
+        <button class="btn-out" onclick="logout()">Cerrar Sesión</button>
+    </div>
+
+    <!-- PANTALLA ADMIN -->
+    <div id="adminView" class="content hidden">
+        <div class="card">
+            <span class="badge">PANEL CENTRAL - ROL ADMIN</span>
+            <h3 style="margin-top:8px;">🚨 Alertas SOS Activas</h3>
+            <div id="listaAdminAlertas"></div>
+            <button class="btn-purple" onclick="cargarAdminAlertas()">🔄 Actualizar Panel</button>
+        </div>
+        <button class="btn-out" onclick="logout()">Cerrar Sesión</button>
+    </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+C:\SafeGoRepo\backend\src\main\java\com\safego\dao\ContactoEmergenciaDAO.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\dao\ViajeDAO.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\controller\AuthController.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\security\JwtFilter.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\security\SecurityConfig.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\controller\SafeGoController.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\security\JwtUtil.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\config\DataInitializer.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\dao\UsuarioDAO.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\model\Alerta.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\model\ContactoEmergencia.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\controller\AdminController.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\dao\AlertaDAO.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\model\Usuario.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\SafeGoApplication.java
+C:\SafeGoRepo\backend\src\main\java\com\safego\model\Viaje.java
