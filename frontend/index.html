@@ -2,75 +2,304 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SafeGo - App Móvil de Seguridad</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SafeGo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="phone">
-    <header>
-        <h1>🛡️ SafeGo</h1>
-        <p id="subtitulo">Monitoreo seguro en tiempo real</p>
-    </header>
+<div class="app-shell">
 
-    <!-- PANTALLA LOGIN -->
-    <div id="loginView" class="content">
-        <div class="card">
-            <h3>Iniciar Sesión</h3>
-            <input type="email" id="email" placeholder="Correo electrónico" value="pasajero@safego.com">
-            <input type="password" id="password" placeholder="Contraseña" value="123456">
-            <button class="btn-purple" onclick="login()">Ingresar</button>
-            <div id="loginMsg" class="msg"></div>
-            <div class="hint">
-                <b>Pasajero:</b> pasajero@safego.com / 123456<br>
-                <b>Admin Central:</b> admin@safego.com / admin123
+    <!-- ===================== VISTA LOGIN ===================== -->
+    <section id="loginView" class="screen login-screen">
+        <div class="login-hero">
+            <div class="brand-mark">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <circle cx="12" cy="11" r="2.5" fill="currentColor" stroke="none"/>
+                </svg>
+            </div>
+            <h1>SafeGo</h1>
+            <p>Protección en tiempo real para cada trayecto en taxi.</p>
+        </div>
+
+        <div class="login-panel">
+            <div class="segmented-control">
+                <button class="seg-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">Iniciar sesión</button>
+                <button class="seg-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">Crear cuenta</button>
+            </div>
+
+            <!-- Form Login -->
+            <div id="formLogin">
+                <div class="field">
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" id="email" placeholder="nombre@correo.com" value="pasajero@safego.com">
+                </div>
+                <div class="field">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" placeholder="••••••••" value="123456">
+                </div>
+                <button class="btn-primary" id="btnLogin" onclick="login()">Continuar</button>
+
+                <div class="quick-access">
+                    <span>Acceso rápido</span>
+                    <div class="chip-row">
+                        <button class="chip" onclick="fillDemo('pasajero@safego.com', '123456')">Pasajero</button>
+                        <button class="chip" onclick="fillDemo('admin@safego.com', 'admin123')">Central Admin</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Register -->
+            <div id="formRegister" class="hidden">
+                <div class="field">
+                    <label for="regNombre">Nombre completo</label>
+                    <input type="text" id="regNombre" placeholder="Ej. Camila Torres">
+                </div>
+                <div class="field">
+                    <label for="regEmail">Correo electrónico</label>
+                    <input type="email" id="regEmail" placeholder="correo@ejemplo.com">
+                </div>
+                <div class="field">
+                    <label for="regTelefono">Teléfono</label>
+                    <input type="tel" id="regTelefono" placeholder="987 654 321">
+                </div>
+                <div class="field">
+                    <label for="regPassword">Contraseña</label>
+                    <input type="password" id="regPassword" placeholder="Mínimo 6 caracteres">
+                </div>
+                <button class="btn-primary" onclick="registrar()">Registrarme</button>
+            </div>
+
+            <div id="loginMsg" class="feedback-msg"></div>
+        </div>
+    </section>
+
+    <!-- ===================== VISTA PASAJERO (ESTILO LIFE360) ===================== -->
+    <section id="pasajeroView" class="screen map-screen hidden">
+        <!-- Mapa a pantalla completa -->
+        <div id="passengerMap" class="map-canvas"></div>
+
+        <!-- Barra superior flotante -->
+        <div class="top-overlay">
+            <button class="circle-pill" onclick="switchTab('circulo')">
+                <span class="live-dot"></span>
+                <span class="pill-title" id="circlePillName">Círculo Familiar</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+
+            <button class="icon-fab" title="Cerrar sesión" onclick="logout()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Botones flotantes sobre el mapa (derecha) -->
+        <div class="map-tools">
+            <button class="icon-fab" title="Centrar ubicación" onclick="recenterMap()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+                </svg>
+            </button>
+            <button class="sos-fab" title="Activar SOS" onclick="openSosModal()">
+                <span>SOS</span>
+            </button>
+        </div>
+
+        <!-- Bottom Sheet estilo Life360 -->
+        <div class="bottom-sheet" id="bottomSheet">
+            <div class="sheet-handle-wrap" onclick="toggleSheetHeight()">
+                <div class="sheet-handle"></div>
+            </div>
+
+            <!-- TAB 1: VIAJE Y CONDUCTOR -->
+            <div id="tab-mapa" class="sheet-body">
+                <div class="trip-status-bar">
+                    <div class="status-left">
+                        <span class="status-badge active" id="tripStatusBadge">En ruta monitoreada</span>
+                        <span class="eta-text" id="tripEta">Llegada aprox. 12 min</span>
+                    </div>
+                    <button class="text-btn" onclick="openNewTripModal()">+ Nuevo viaje</button>
+                </div>
+
+                <!-- Tarjeta del Conductor y Taxi -->
+                <div class="driver-card">
+                    <div class="driver-header">
+                        <div class="driver-avatar">CM</div>
+                        <div class="driver-info">
+                            <div class="driver-name-row">
+                                <strong id="driverName">Carlos Mendoza R.</strong>
+                                <span class="verified-chip">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                    Verificado
+                                </span>
+                            </div>
+                            <div class="driver-meta">
+                                <span>4.9</span>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="#F59E0B"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                <span class="dot-sep">•</span>
+                                <span id="driverCar">Kia Rio Sedán · Blanco</span>
+                            </div>
+                        </div>
+                        <div class="plate-box" id="driverPlate">F4B-789</div>
+                    </div>
+
+                    <div class="route-timeline">
+                        <div class="route-point">
+                            <span class="route-dot origin"></span>
+                            <div>
+                                <small>Origen</small>
+                                <p id="routeOrigin">UTP Campus Nuevo Chimbote</p>
+                            </div>
+                        </div>
+                        <div class="route-connector"></div>
+                        <div class="route-point">
+                            <span class="route-dot dest"></span>
+                            <div>
+                                <small>Destino</small>
+                                <p id="routeDest">Plaza Mayor de Nuevo Chimbote</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="safety-strip">
+                        <div class="safety-metric">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <span>Desvío: <b>Normal</b></span>
+                        </div>
+                        <button class="audio-pill" id="btnAudio" onclick="toggleAudioRecording()">
+                            <span class="rec-dot"></span>
+                            <span id="audioLabel">Audio oculto</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: CÍRCULO (CONTACTOS) -->
+            <div id="tab-circulo" class="sheet-body hidden">
+                <div class="section-header">
+                    <h3>Tu Círculo de Confianza</h3>
+                    <span class="count-pill" id="contactCount">0</span>
+                </div>
+                <div id="listaContactos" class="list-stack"></div>
+
+                <div class="inline-form">
+                    <h4>Vincular nuevo contacto</h4>
+                    <div class="input-row">
+                        <input id="contactoNombre" placeholder="Nombre">
+                        <input id="contactoTelefono" placeholder="Teléfono">
+                    </div>
+                    <button class="btn-primary compact" onclick="agregarContacto()">Agregar al círculo</button>
+                </div>
+            </div>
+
+            <!-- TAB 3: HISTORIAL DE VIAJES -->
+            <div id="tab-historial" class="sheet-body hidden">
+                <div class="section-header">
+                    <h3>Viajes Registrados</h3>
+                    <button class="text-btn" onclick="openNewTripModal()">+ Registrar</button>
+                </div>
+                <div id="listaViajes" class="list-stack"></div>
+            </div>
+
+            <!-- Barra de Navegación Inferior -->
+            <nav class="bottom-nav">
+                <button class="nav-item active" id="nav-mapa" onclick="switchTab('mapa')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                    <span>Mapa</span>
+                </button>
+                <button class="nav-item" id="nav-circulo" onclick="switchTab('circulo')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Círculo</span>
+                </button>
+                <button class="nav-item" id="nav-historial" onclick="switchTab('historial')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Viajes</span>
+                </button>
+            </nav>
+        </div>
+    </section>
+
+    <!-- ===================== VISTA ADMIN (CENTRAL DE MONITOREO) ===================== -->
+    <section id="adminView" class="screen map-screen hidden">
+        <div id="adminMap" class="map-canvas"></div>
+
+        <div class="top-overlay">
+            <div class="circle-pill admin-pill">
+                <span class="live-dot danger"></span>
+                <span class="pill-title">Central de Monitoreo</span>
+            </div>
+            <button class="icon-fab" title="Cerrar sesión" onclick="logout()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+        </div>
+
+        <div class="bottom-sheet admin-sheet">
+            <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+            <div class="sheet-body">
+                <div class="section-header">
+                    <div>
+                        <h3>Alertas SOS Activas</h3>
+                        <small class="muted">Sincronizado con PostgreSQL</small>
+                    </div>
+                    <button class="chip" onclick="cargarAdminAlertas()">Actualizar</button>
+                </div>
+                <div id="listaAdminAlertas" class="list-stack"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== MODAL NUEVO VIAJE ===================== -->
+    <div id="tripModal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3>Iniciar monitoreo de viaje</h3>
+                <button class="close-btn" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="field">
+                <label>Punto de partida</label>
+                <input id="origen" value="UTP Campus Nuevo Chimbote">
+            </div>
+            <div class="field">
+                <label>Destino</label>
+                <input id="destino" value="Plaza Mayor de Nuevo Chimbote">
+            </div>
+            <div class="field">
+                <label>Placa del taxi</label>
+                <input id="placa" value="F4B-789">
+            </div>
+            <button class="btn-primary" onclick="iniciarViaje()">Comenzar viaje seguro</button>
+        </div>
+    </div>
+
+    <!-- ===================== MODAL CONFIRMACIÓN SOS ===================== -->
+    <div id="sosModal" class="modal-backdrop hidden">
+        <div class="modal-card sos-modal-card">
+            <div class="sos-icon-ring">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <h3>Enviar Alerta SOS</h3>
+            <p>Se enviará tu ubicación GPS en tiempo real y los datos del vehículo a tus contactos de emergencia y a la central.</p>
+            <div class="sos-actions">
+                <button class="btn-danger" onclick="activarSOS('SOS_BOTON')">Confirmar emergencia</button>
+                <button class="btn-secondary" onclick="activarSOS('DESVIO_RUTA')">Reportar desvío de ruta</button>
+                <button class="btn-ghost" onclick="closeModals()">Cancelar</button>
             </div>
         </div>
     </div>
 
-    <!-- PANTALLA PASAJERO -->
-    <div id="pasajeroView" class="content hidden">
-        <div class="card center">
-            <span class="badge" id="userBadge"></span>
-            <p class="subtitle">¿Desvío de ruta o peligro?</p>
-            <button class="btn-sos" onclick="activarSOS()">🚨 ACTIVAR ALERTA SOS</button>
-            <div id="sosMsg" class="msg"></div>
-        </div>
-
-        <div class="card">
-            <h3>🚕 Iniciar Viaje Monitoreado</h3>
-            <input id="origen" placeholder="Origen" value="UTP Nuevo Chimbote">
-            <input id="destino" placeholder="Destino" value="Plaza Mayor">
-            <input id="placa" placeholder="Placa del taxi" value="F4B-789">
-            <button class="btn-purple" onclick="iniciarViaje()">Iniciar Viaje</button>
-        </div>
-
-        <div class="card">
-            <h3>👨‍👩‍👦 Contactos de Emergencia</h3>
-            <div id="listaContactos"></div>
-            <input id="contactoNombre" placeholder="Nombre del contacto">
-            <input id="contactoTelefono" placeholder="Teléfono">
-            <button class="btn-purple" onclick="agregarContacto()">Vincular Contacto</button>
-        </div>
-
-        <div class="card">
-            <h3>📍 Mis Viajes Recientes</h3>
-            <div id="listaViajes"></div>
-        </div>
-        <button class="btn-out" onclick="logout()">Cerrar Sesión</button>
-    </div>
-
-    <!-- PANTALLA ADMIN -->
-    <div id="adminView" class="content hidden">
-        <div class="card">
-            <span class="badge">PANEL CENTRAL - ROL ADMIN</span>
-            <h3 style="margin-top:8px;">🚨 Alertas SOS Activas</h3>
-            <div id="listaAdminAlertas"></div>
-            <button class="btn-purple" onclick="cargarAdminAlertas()">🔄 Actualizar Panel</button>
-        </div>
-        <button class="btn-out" onclick="logout()">Cerrar Sesión</button>
-    </div>
+    <!-- Toast flotante -->
+    <div id="toast" class="toast hidden"></div>
 </div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
